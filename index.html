@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 2: Taller de Vibe Coding – Interactividad con IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --purple-doc: #6366f1;
+            --orange-doc: #f97316;
+            --red-doc: #ef4444;
+            --lavender-doc: #a78bfa;
+            --bg-color-light: #f8fafc;
+            --text-color-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color-light);
+            color: var(--text-color-main);
+            scroll-behavior: smooth;
+        }
+
+        .hero-section {
+            background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.88), rgba(249, 115, 22, 0.85)), url('vibe_tech_education_bg_1776333391418.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--purple-doc), var(--orange-doc));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-pro {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-pro:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        aside nav a {
+            transition: all 0.3s ease;
+            color: #475569;
+            border-left: 3px solid transparent;
+        }
+
+        aside nav a:hover, aside nav a.active {
+            background-color: #f1f5f9;
+            color: var(--purple-doc);
+            border-left-color: var(--purple-doc);
+            padding-left: 1.5rem;
+            font-weight: 700;
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #f97316, #ec4899);
+            z-index: 9999;
+        }
+
+        #back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, #6366f1, #a78bfa);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 998;
+        }
+
+        #back-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 999;
+            background: linear-gradient(135deg, #6366f1, #a78bfa);
+            color: white;
+            border: none;
+            width: 2.8rem;
+            height: 2.8rem;
+            border-radius: 0.9rem;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        @media (max-width: 1023px) {
+            #sidebar-toggle { display: flex; }
+            aside {
+                position: fixed !important;
+                top: 0; left: 0;
+                height: 100dvh !important;
+                width: 85vw !important;
+                max-width: 340px !important;
+                z-index: 500;
+                transform: translateX(-110%);
+                transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                background: white;
+            }
+            aside.sidebar-open { transform: translateX(0); }
+        }
+
+        .prompt-trigger-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px dashed rgba(99, 102, 241, 0.35);
+            border-radius: 0.75rem;
+            color: #6366f1;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.75rem;
+        }
+
+        .prompt-trigger-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: #6366f1;
+        }
+
+        .section-focus-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-left: 1rem;
+            padding: 0.3rem 0.75rem;
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .section-focus-btn:hover { background: rgba(99, 102, 241, 0.2); }
+
+        #section-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            overflow-y: auto;
+        }
+        #section-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        #prompt-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #prompt-modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        #prompt-modal-box {
+            background: white;
+            width: 95%;
+            max-width: 740px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 2.25rem;
+            border-radius: 2rem;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+        }
+        #prompt-modal-overlay.open #prompt-modal-box { transform: scale(1); }
+
+        #prompt-fields-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+            padding: 1.15rem;
+            background: linear-gradient(135deg, #f8fafc, #eef2ff);
+            border: 1.5px solid #e0e7ff;
+            border-radius: 1.25rem;
+        }
+        #prompt-fields-container.hidden-fields {
+            display: none;
+        }
+        .prompt-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .prompt-field-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .prompt-field-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .prompt-field-input, .prompt-field-textarea {
+            width: 100%;
+            padding: 0.6rem 0.85rem;
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            color: #1e293b;
+            transition: all 0.2s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .prompt-field-input:focus, .prompt-field-textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        #vibe-toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e293b;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        #vibe-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #prompt-text-area {
+            width: 100%;
+            height: 175px;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.25rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #334155;
+            resize: vertical;
+            margin: 0.75rem 0 1.25rem 0;
+        }
+
+        .ai-redirect-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .ai-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 1.25rem;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #475569;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .ai-btn:hover {
+            background: white;
+            border-color: var(--purple-doc);
+            color: var(--purple-doc);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.1);
+        }
+        .ai-btn i { font-size: 1.5rem; }
+
+        .btn-copy-main {
+            width: 100%;
+            background: linear-gradient(135deg, var(--purple-doc), var(--lavender-doc));
+            color: white;
+            padding: 1rem;
+            border-radius: 1.25rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-copy-main:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4); }
+        .btn-copy-main.copied { background: #10b981; }
+
+        .content-section {
+            scroll-margin-top: 100px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .content-section.visible { opacity: 1; transform: translateY(0); }
+
+        .step-circle {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: var(--purple-doc);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.4rem;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .vibe-tag {
+            padding: 0.35rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .activity-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            cursor: default;
+        }
+        .activity-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .activity-card:hover img { transform: scale(1.05); }
+        .activity-card .overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(15,23,42,0.9) 40%, transparent);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 1.5rem;
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; border: 3px solid #f1f5f9; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ── Print / PDF ── */
+        @media print {
+            #scroll-progress, #back-to-top, #sidebar-toggle,
+            .prompt-trigger-btn, .section-focus-btn,
+            #section-modal-overlay, #prompt-modal-overlay,
+            aside { display: none !important; }
+            body { background: white; }
+            .hero-section { background-attachment: scroll; min-height: 280px !important; }
+            .content-section { opacity: 1 !important; transform: none !important; }
+            .card-pro { break-inside: avoid; box-shadow: none; border: 1px solid #e2e8f0; }
+            main { width: 100% !important; margin: 0 !important; }
+            section { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <button id="sidebar-toggle" onclick="document.querySelector('aside').classList.toggle('sidebar-open')">
+        <i class="fas fa-bars"></i>
+    </button>
+    <div id="scroll-progress"></div>
+    <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+    <header class="hero-section w-full min-h-[520px] flex items-center justify-center py-24 px-6 relative border-b-[12px] border-white shadow-2xl">
+        <div class="w-full px-4 lg:px-12 mx-auto relative z-10 flex flex-col items-start lg:items-center lg:text-center">
+            <span class="inline-block px-5 py-2 bg-white/10 backdrop-blur-md text-white rounded-full font-bold text-xs mb-8 border border-white/20 uppercase tracking-widest">MÓDULO 2 &bull; CEFIRE 2026</span>
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight tracking-tight max-w-5xl text-white">Taller de Vibe Coding</h1>
+            <p class="text-xl md:text-2xl font-light text-white/90 mb-8 max-w-4xl">Domina el arte de crear herramientas educativas hablando con la máquina. De usar la IA a diseñarla.</p>
+            <p class="text-lg text-white/70 italic">Creado por Ana Hernández Iranzo (Asistida con IA)</p>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════ LAYOUT ═══════════════════════════════════════ -->
+    <div class="flex flex-col lg:flex-row w-full px-6 lg:px-12 gap-12 mt-12 pb-24 relative">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="lg:w-[320px] shrink-0 lg:sticky lg:top-12 h-fit">
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border border-slate-100 flex flex-col gap-4">
+                <h2 class="text-2xl font-black text-slate-800 flex items-center border-b-2 border-slate-100 pb-6 mb-2">
+                    <i class="fas fa-layer-group text-indigo-500 mr-4"></i> Índice
+                </h2>
+                <nav id="sidebar-nav" class="flex flex-col gap-1.5 text-sm">
+                    <a href="#intro" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-rocket w-8"></i> 1. Introducción</a>
+                    <a href="#que-es" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-lightbulb w-8"></i> 2. ¿Qué es Vibe Coding?</a>
+                    <a href="#ciclo" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-sync-alt w-8"></i> 3. El Ciclo Iterativo</a>
+                    <a href="#tecnicas" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-magic w-8"></i> 4. Técnicas de Esculpido</a>
+                    <a href="#flujo" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-project-diagram w-8"></i> 5. Flujo de Trabajo</a>
+                    <a href="#biblioteca" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-book-open w-8"></i> 6. Biblioteca de Prompts</a>
+                    <a href="#casos" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-laptop-code w-8"></i> 7. Casos de Uso</a>
+                    <a href="#laboratorio" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-flask w-8"></i> 8. El Laboratorio Vibe</a>
+                                        <a href="#quiz" class="nav-link flex items-center p-3 rounded-xl font-bold text-orange-600"><i class="fas fa-graduation-cap w-8"></i> Quiz Final</a>
+                    <a href="#reto" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-trophy w-8"></i> Reto del Módulo</a>
+                    <a href="#bibliografia" class="nav-link flex items-center p-3 rounded-xl"><i class="fas fa-book w-8"></i> Bibliografía</a>
+                </nav>
+
+            </div>
+        </aside>
+
+        <!-- ── MAIN CONTENT ── -->
+        <main class="flex-1 space-y-20">
+
+            <!-- ─── SECCIÓN 1: INTRODUCCIÓN ─── -->
+            <section id="intro" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        1. Introducción
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro text-lg text-slate-600 leading-relaxed font-light space-y-6">
+                    <p>El <strong class="text-indigo-600">Vibe Coding</strong> es la habilidad más transformadora que puede adquirir un docente en 2026. No se trata de aprender a programar, sino de aprender a <strong>hablar con la máquina</strong> para que ella construya por ti: quizzes interactivos, simuladores de diálogo, ruletas de clase, aplicaciones de flashcards y mucho más.</p>
+                    <p>En el Módulo 1 aprendiste los fundamentos de la IA, sus posibilidades y sus riesgos. En este módulo darás el salto práctico: del usuario pasivo al <strong>creador activo</strong> de herramientas educativas digitales.</p>
+
+                    <div class="grid md:grid-cols-3 gap-6 mt-10">
+                        <div class="bg-indigo-50 p-6 rounded-2xl text-center border border-indigo-100">
+                            <div class="text-4xl font-black text-indigo-600 mb-2">0</div>
+                            <div class="font-bold text-slate-700">líneas de código necesarias</div>
+                            <p class="text-sm text-slate-500 mt-2">Solo necesitas saber describir lo que quieres.</p>
+                        </div>
+                        <div class="bg-orange-50 p-6 rounded-2xl text-center border border-orange-100">
+                            <div class="text-4xl font-black text-orange-600 mb-2">&lt;15'</div>
+                            <div class="font-bold text-slate-700">para una micro-app funcional</div>
+                            <p class="text-sm text-slate-500 mt-2">Del prompt a la herramienta lista para clase.</p>
+                        </div>
+                        <div class="bg-emerald-50 p-6 rounded-2xl text-center border border-emerald-100">
+                            <div class="text-4xl font-black text-emerald-600 mb-2">∞</div>
+                            <div class="font-bold text-slate-700">personalizaciones posibles</div>
+                            <p class="text-sm text-slate-500 mt-2">Cada herramienta es única para tu aula.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-600 text-white p-8 rounded-2xl mt-4">
+                        <i class="fas fa-quote-left text-3xl opacity-30 mb-4 block"></i>
+                        <p class="text-xl font-bold leading-relaxed italic">"El docente que sabe 'vibrar' con la máquina no será sustituido por la IA. Será el que tenga superpoderes frente a quienes no sepan."</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 2: ¿QUÉ ES? ─── -->
+            <section id="que-es" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        2. ¿Qué es el Vibe Coding?
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro space-y-8">
+                    <div class="flex flex-col lg:flex-row gap-12 items-center">
+                        <div class="lg:w-1/2 space-y-6">
+                            <span class="px-4 py-1.5 bg-indigo-100 text-indigo-600 rounded-full font-black text-xs uppercase tracking-widest inline-block">Concepto 2025</span>
+                            <h3 class="text-3xl font-black text-slate-800 leading-tight">De la sintaxis <span class="gradient-text">al sentimiento.</span></h3>
+                            <p class="text-lg text-slate-600 leading-relaxed">El término fue acuñado por Andrej Karpathy (OpenAI/Tesla) en 2025 para describir la programación en <strong>lenguaje natural</strong>. No se trata de saber código, sino de <strong>saber guiar a la IA</strong> para que ella lo escriba por ti.</p>
+                            <div class="space-y-5">
+                                <div class="flex items-start gap-4 bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                                    <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-brain"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Enfoque en la Intención Pedagógica</h4>
+                                        <p class="text-sm text-slate-500 mt-1">Lo que importa es la "vibración" de tu idea didáctica, no el código detrás.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 bg-orange-50 p-4 rounded-2xl border border-orange-100">
+                                    <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-comments"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Diálogo Iterativo con la IA</h4>
+                                        <p class="text-sm text-slate-500 mt-1">Conversas con la IA hasta que la micro-app educativa funciona exactamente como quieres.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                                    <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-tools"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800">Resultado: Herramientas Propias</h4>
+                                        <p class="text-sm text-slate-500 mt-1">No descargas apps de terceros: <em>diseñas</em> exactamente lo que tu clase necesita.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:w-1/2">
+                            <div class="card-pro !p-0 bg-slate-900 shadow-2xl overflow-hidden !mb-0">
+                                <div class="p-4 bg-slate-800 flex items-center justify-between">
+                                    <div class="flex gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                    </div>
+                                    <span class="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest">vibe-sculptor.ts</span>
+                                </div>
+                                <div class="p-8 font-mono text-sm text-indigo-300 leading-relaxed">
+                                    <span class="text-slate-500">// Vibe Coding en acción</span><br>
+                                    <span class="text-pink-400">const</span> pedagogia = <span class="text-yellow-200">"Interactive Quiz"</span>;<br>
+                                    <span class="text-pink-400">const</span> vibe = <span class="text-yellow-200">"Modern & Engaging"</span>;<br>
+                                    <span class="text-pink-400">const</span> nivel = <span class="text-yellow-200">"ESO 3º"</span>;<br>
+                                    <br>
+                                    <span class="text-indigo-400">IA_Crear(</span>pedagogia, vibe, nivel<span class="text-indigo-400">)</span><br>
+                                    &nbsp;&nbsp;.<span class="text-green-400">iterar()</span><br>
+                                    &nbsp;&nbsp;.<span class="text-green-400">refinar()</span><br>
+                                    &nbsp;&nbsp;.<span class="text-green-400">publicar()</span>;<br>
+                                    <br>
+                                    <span class="text-slate-500">// → Tu herramienta lista en &lt;15 min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 3: EL CICLO ─── -->
+            <section id="ciclo" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        3. El Ciclo Iterativo
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro">
+                    <p class="text-lg text-slate-600 font-light mb-10">El Vibe Coding no es un solo prompt. Es una <strong>danza circular de refinamiento pedagógico</strong>: cuatro pasos que se repiten hasta que la herramienta brilla.</p>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                        <div class="bg-slate-50 rounded-3xl p-6 text-center border border-slate-100 group hover:shadow-xl transition hover:-translate-y-2">
+                            <div class="step-circle mx-auto mb-5 group-hover:scale-110 transition-transform">1</div>
+                            <h4 class="text-xl font-black text-slate-800 mb-2">CONCEPTO</h4>
+                            <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-3 italic">El "Vibe"</p>
+                            <p class="text-sm text-slate-500 leading-relaxed">Define el alma de tu herramienta. ¿Es un juego? ¿Un simulador? ¿Qué tono tiene? ¿Para qué nivel?</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-3xl p-6 text-center border border-slate-100 group hover:shadow-xl transition hover:-translate-y-2">
+                            <div class="step-circle mx-auto mb-5 bg-orange-500 group-hover:scale-110 transition-transform">2</div>
+                            <h4 class="text-xl font-black text-slate-800 mb-2">PROTO</h4>
+                            <p class="text-xs font-bold text-orange-500 uppercase tracking-widest mb-3 italic">Primera Versión</p>
+                            <p class="text-sm text-slate-500 leading-relaxed">Lanza tu primer prompt extenso. Deja que la IA construya los cimientos básicos de la herramienta.</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-3xl p-6 text-center border border-slate-100 group hover:shadow-xl transition hover:-translate-y-2">
+                            <div class="step-circle mx-auto mb-5 bg-red-500 group-hover:scale-110 transition-transform">3</div>
+                            <h4 class="text-xl font-black text-slate-800 mb-2">TEST</h4>
+                            <p class="text-xs font-bold text-red-500 uppercase tracking-widest mb-3 italic">La Verificación</p>
+                            <p class="text-sm text-slate-500 leading-relaxed">Prueba la herramienta. Identifica qué no "vibra" o qué funcionalidad falla o falta para tu clase.</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-3xl p-6 text-center border border-slate-100 group hover:shadow-xl transition hover:-translate-y-2">
+                            <div class="step-circle mx-auto mb-5 bg-purple-500 group-hover:scale-110 transition-transform">4</div>
+                            <h4 class="text-xl font-black text-slate-800 mb-2">PULIDO</h4>
+                            <p class="text-xs font-bold text-purple-500 uppercase tracking-widest mb-3 italic">Iteración Final</p>
+                            <p class="text-sm text-slate-500 leading-relaxed">Ajusta detalles visuales, texto y lógica mediante prompts de refinamiento hasta que brille.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-slate-700 mb-4 flex items-center gap-2"><i class="fas fa-lightbulb text-yellow-500"></i> Principio clave del ciclo</h4>
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100">
+                                <i class="fas fa-times-circle text-red-400 text-lg shrink-0"></i>
+                                <span class="text-slate-600"><strong>Evita:</strong> "Cámbialo todo, no me gusta nada"</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100">
+                                <i class="fas fa-check-circle text-green-500 text-lg shrink-0"></i>
+                                <span class="text-slate-600"><strong>Mejor:</strong> "Añade un botón de reset y cambia el fondo a degradado violeta"</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100">
+                                <i class="fas fa-times-circle text-red-400 text-lg shrink-0"></i>
+                                <span class="text-slate-600"><strong>Evita:</strong> Esperar perfección en el primer prompt</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100">
+                                <i class="fas fa-check-circle text-green-500 text-lg shrink-0"></i>
+                                <span class="text-slate-600"><strong>Mejor:</strong> Iterar 3-5 veces en sesiones cortas y enfocadas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 4: TÉCNICAS ─── -->
+            <section id="tecnicas" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        4. Técnicas de Esculpido
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro">
+                    <p class="text-lg text-slate-600 font-light mb-10">Herramientas mentales para que la IA entienda <strong>exactamente</strong> qué quieres construir. Dominar estas tres técnicas multiplica exponencialmente la calidad de tus resultados.</p>
+                    <div class="space-y-4">
+
+                        <details class="group bg-slate-50 rounded-3xl overflow-hidden open:shadow-xl open:bg-white border border-slate-100 transition-all" open>
+                            <summary class="flex items-center justify-between p-8 cursor-pointer list-none">
+                                <div class="flex items-center gap-6">
+                                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-black text-xl shrink-0">01</div>
+                                    <div>
+                                        <h4 class="text-xl font-black text-slate-800">Capa de Instrucciones (Layering)</h4>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Estructura Profesional</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-plus text-slate-300 group-open:rotate-45 transition-transform text-xl"></i>
+                            </summary>
+                            <div class="px-8 pb-8">
+                                <div class="w-full h-px bg-slate-100 mb-6"></div>
+                                <p class="text-slate-600 leading-relaxed mb-6">Divide tu prompt en capas: <strong>Rol + Objetivo + Restricciones + Formato + Estilo visual.</strong> No mezcles todo en un párrafo; usa listas estructuradas dentro de tu prompt.</p>
+                                <div class="bg-slate-900 p-6 rounded-2xl font-mono text-sm text-indigo-300 leading-relaxed">
+                                    <span class="text-slate-500"># Estructura de Capa Óptima:</span><br>
+                                    <span class="text-pink-400">ROL:</span> <span class="text-yellow-200">"Actúa como experto en UX y diseñador educativo."</span><br>
+                                    <span class="text-pink-400">OBJETIVO:</span> <span class="text-yellow-200">"Crea una app de vocabulario para B1."</span><br>
+                                    <span class="text-pink-400">RESTRICCIONES:</span> <span class="text-yellow-200">"Sin frameworks externos. Solo HTML/CSS/JS."</span><br>
+                                    <span class="text-pink-400">FORMATO:</span> <span class="text-yellow-200">"Un único archivo HTML auto-contenido."</span><br>
+                                    <span class="text-pink-400">ESTILO:</span> <span class="text-yellow-200">"Glassmorphism oscuro, tipografía moderna."</span>
+                                </div>
+                                <button class="prompt-trigger-btn mt-4" onclick="openPromptModal(`ROL: Actúa como experto en diseño UX y pedagogo digital.\nOBJETIVO: Crea una herramienta web interactiva de vocabulario para inglés nivel B1.\nRESTRICCIONES: Un único archivo HTML. Sin frameworks externos ni CDN. Solo HTML, CSS y JS puros.\nFORMATO: Tarjetas con efecto flip 3D. Al menos 20 palabras configurables.\nESTILO: Diseño moderno tipo Notion. Fondo claro, tipografía Inter o similar, animaciones suaves.\n\nEmpiza con la estructura completa del archivo HTML ahora.`)"><i class="fas fa-robot"></i> Copiar Prompt</button>
+                            </div>
+                        </details>
+
+                        <details class="group bg-slate-50 rounded-3xl overflow-hidden open:shadow-xl open:bg-white border border-slate-100 transition-all">
+                            <summary class="flex items-center justify-between p-8 cursor-pointer list-none">
+                                <div class="flex items-center gap-6">
+                                    <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-black text-xl shrink-0">02</div>
+                                    <div>
+                                        <h4 class="text-xl font-black text-slate-800">Refinamiento por Puntos (Point-Refinement)</h4>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Iteración Quirúrgica</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-plus text-slate-300 group-open:rotate-45 transition-transform text-xl"></i>
+                            </summary>
+                            <div class="px-8 pb-8">
+                                <div class="w-full h-px bg-slate-100 mb-6"></div>
+                                <p class="text-slate-600 leading-relaxed mb-6">Una vez tienes la primera versión, no pidas "cámbialo todo". Identifica <strong>puntos específicos</strong>: no más de 2-3 cambios por prompt. Esto evita que la IA "rompa" lo que ya funcionaba.</p>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-red-50 border border-red-100 rounded-2xl p-4">
+                                        <p class="text-xs font-black text-red-500 uppercase tracking-widest mb-2">❌ Prompt Destructivo</p>
+                                        <p class="text-sm text-slate-600 italic">"Esto no me gusta, cámbialo por algo más bonito y añade muchas funciones nuevas..."</p>
+                                    </div>
+                                    <div class="bg-green-50 border border-green-100 rounded-2xl p-4">
+                                        <p class="text-xs font-black text-green-600 uppercase tracking-widest mb-2">✅ Prompt Quirúrgico</p>
+                                        <p class="text-sm text-slate-600 italic">"Cambio 1: Botón de reset en la esquina superior. Cambio 2: Fondo degradado de azul a morado."</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="group bg-slate-50 rounded-3xl overflow-hidden open:shadow-xl open:bg-white border border-slate-100 transition-all">
+                            <summary class="flex items-center justify-between p-8 cursor-pointer list-none">
+                                <div class="flex items-center gap-6">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-xl shrink-0">03</div>
+                                    <div>
+                                        <h4 class="text-xl font-black text-slate-800">Few-Shot Prompting Educativo</h4>
+                                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Enseñar con Ejemplos</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-plus text-slate-300 group-open:rotate-45 transition-transform text-xl"></i>
+                            </summary>
+                            <div class="px-8 pb-8">
+                                <div class="w-full h-px bg-slate-100 mb-6"></div>
+                                <p class="text-slate-600 leading-relaxed mb-6">Dale a la IA 2 o 3 ejemplos del resultado que consideras bueno. Esto "calibra" momentáneamente el modelo para que el formato de salida sea <strong>exactamente</strong> el que necesitas.</p>
+                                <div class="bg-slate-900 p-6 rounded-2xl font-mono text-sm text-indigo-300 leading-relaxed">
+                                    <span class="text-slate-500">// Ejemplo de Few-Shot para preguntas de quiz:</span><br>
+                                    <span class="text-yellow-200">"Ejemplo 1: ¿Cuál es la capital de Francia?</span><br>
+                                    <span class="text-yellow-200">a) Berlín b) París ✓ c) Roma d) Madrid</span><br><br>
+                                    <span class="text-yellow-200">Ejemplo 2: ¿Quién escribió Don Quijote?</span><br>
+                                    <span class="text-yellow-200">a) Lope de Vega b) Quevedo c) Cervantes ✓ d) Calderón</span><br><br>
+                                    <span class="text-green-400">Genera 10 preguntas con este mismo formato sobre [TEMA]."</span>
+                                </div>
+                            </div>
+                        </details>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 5: FLUJO DE TRABAJO ─── -->
+            <section id="flujo" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        5. Flujo de Trabajo (Paso a Paso)
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro space-y-8">
+                    <p class="text-lg text-slate-600 font-light">Sigue este flujo de trabajo para pasar de una idea pedagógica a una herramienta interactiva publicada en Aules (Moodle).</p>
+                    
+                    <div class="space-y-6">
+                        <!-- Paso 1 -->
+                        <div class="flex gap-6 items-start">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-black shrink-0 border-2 border-slate-200">1</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800">La Idea y el Prompt</h4>
+                                <p class="text-slate-600 mt-2">Identifica la necesidad en tu aula. Usa una idea de la <a href="#biblioteca" class="text-indigo-600 font-bold hover:underline">Biblioteca de Prompts</a> o crea la tuya aplicando la técnica de "Layering".</p>
+                            </div>
+                        </div>
+                        <!-- Paso 2 -->
+                        <div class="flex gap-6 items-start">
+                            <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-black shrink-0 border-2 border-indigo-200">2</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800">Copiar en tu LLM Favorito</h4>
+                                <p class="text-slate-600 mt-2">Copia el prompt y pégalo en una IA como ChatGPT, Claude o Copilot. Espera a que genere la primera versión del código.</p>
+                            </div>
+                        </div>
+                        <!-- Paso 3 -->
+                        <div class="flex gap-6 items-start">
+                            <div class="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-black shrink-0 border-2 border-orange-200">3</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800">Sacar el Código y Probar</h4>
+                                <p class="text-slate-600 mt-2">Copia el código generado. Puedes pegarlo temporalmente en un visualizador HTML online (como CodePen) o directamente en un Bloc de Notas y guardarlo con extensión <code>.html</code>.</p>
+                            </div>
+                        </div>
+                        <!-- Paso 4 -->
+                        <div class="flex gap-6 items-start">
+                            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black shrink-0 border-2 border-emerald-200">4</div>
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800">Subir a Aules</h4>
+                                <p class="text-slate-600 mt-2">Una vez iterada y perfecta, sube el archivo a Aules. Puedes incrustarlo como un <strong>Archivo HTML</strong> para uso libre, o empaquetarlo como <strong>Paquete SCORM</strong> (con utilidades externas o editores como eXeLearning) si necesitas guardar las notas y resultados automáticamente en el libro de calificaciones.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 6: BIBLIOTECA ─── -->
+            <section id="biblioteca" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        6. Biblioteca de Prompts
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <p class="text-lg text-slate-500 mb-8 -mt-4">Haz clic en cualquier prompt para abrir el <strong>pop-up autocompletable</strong>: rellena tu materia, nivel y tema, y lánzalo directamente en tu IA favorita con un clic.</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    <!-- Prompt 1 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-sync text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">UTILLAJE AULA</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_ruleta.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Ruleta Aleatoria de Nombres</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Crea una ruleta animada que gira para elegir alumnos al azar. Con efecto de inercia, sonidos visuales y modal de celebración.</p>
+                        <button onclick="openPromptModal(`Actúa como experto desarrollador frontend y diseñador UX. Crea una herramienta web interactiva para mi clase de [MATERIA] de nivel [NIVEL].\n\nREQUISITOS:\n1. Un campo de texto para introducir una lista de nombres o conceptos sobre [TEMA].\n2. La ruleta debe dibujarse dinámicamente usando Canvas de HTML5.\n3. Al pulsar un botón 'GIRAR', la ruleta rota con física de inercia y se detiene en un ganador aleatorio.\n4. Diseño ultra-moderno usando Tailwind CSS, paleta morado-naranja, modo claro.\n5. Cuando se detenga, muestra un modal festivo con el ganador y confeti animado en CSS.\n6. Botón para eliminar al ganador de la ruleta en el siguiente giro.\n7. Genera un proyecto completo y descargable en formato ZIP, separando HTML, CSS y JS, e incluyendo una carpeta de assets.`)" class="w-full py-4 rounded-xl border-2 border-indigo-600 text-indigo-600 font-bold group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 2 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-gamepad text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">GAMIFICACIÓN</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_kahoot.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">App de Juegos (Pasapalabra, Trivial, Tabook)</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Crea una web interactiva con tres juegos clásicos para repasar vocabulario y conceptos: un rosco de Pasapalabra, preguntas de Trivial y tarjetas de Tabook.</p>
+                        <button onclick="openPromptModal(`Actúa como desarrollador frontend y experto en gamificación educativa. Crea una web app de 'Juegos de Repaso' sobre [TEMA] para mis alumnos de [MATERIA] (Nivel: [NIVEL]).\n\nFUNCIONALIDADES (Juegos completamente funcionales):\n1. Menú principal para elegir el juego.\n2. PASAPALABRA: 'Rosco' circular interactivo con letras de la A a la Z. Al pulsar, muestra definición y campo de texto. Valida la respuesta (ignorando mayúsculas/tildes). Marca aciertos (verde) y errores (rojo). Pantalla final con puntuación.\n3. TRIVIAL: Preguntas de opción múltiple con feedback de acierto/error, puntuación acumulada y botón de reiniciar.\n4. TABOOK (Tabú): Tarjetas de vocabulario con temporizador funcional y botones de 'Acierto' y 'Salto'.\n5. Diseño ultra-atractivo con Tailwind CSS, colores vibrantes y animaciones.\n6. Genera el proyecto completo en formato ZIP descargable con archivos HTML, CSS y JS separados. Las preguntas deben ser fáciles de editar.`)" class="w-full py-4 rounded-xl border-2 border-orange-600 text-orange-600 font-bold group-hover:bg-orange-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 3 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-mask text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">ROL HISTÓRICO</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_historiador.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Historiador Virtual Interactivo</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Convierte a la IA en un personaje histórico que nunca rompe el personaje. Interfaz de chat temática con estética de época.</p>
+                        <button onclick="openPromptModal(`Diseña un SYSTEM PROMPT completo para convertir una IA en el personaje [PERSONAJE] relacionado con [TEMA] para mis clases de [MATERIA] (Nivel: [NIVEL]).\n\nINSTRUCCIONES DEL PERSONAJE:\n1. Nunca rompes el personaje, ni cuando el alumno te lo pida.\n2. Usas el lenguaje, vocabulario y referencias propias de tu época.\n3. Adaptas tus respuestas al nivel educativo de [NIVEL].\n4. Si el alumno pregunta por tecnología moderna, reaccionas con confusión característica de tu época.\n5. Inicias siempre con una anécdota personal breve y vivaz.\n6. Cada respuesta termina con una pregunta socrática.\n\nAdemás, crea una interfaz web interactiva de chat temática (pergamino medieval O futurista) funcional donde el alumno pueda conversar. Genera el proyecto en formato ZIP descargable (HTML, CSS y JS separados).`)" class="w-full py-4 rounded-xl border-2 border-emerald-600 text-emerald-600 font-bold group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 4 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center group-hover:bg-pink-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-th-large text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">ESTUDIO</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_flashcards.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">App de Flashcards con Flip 3D</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Flashcards con efecto de giro 3D optimizadas para móvil. Los datos de las tarjetas se configuran al inicio del JS para personalización sencilla.</p>
+                        <button onclick="openPromptModal(`Eres un desarrollador especializado en PWA y experiencias educativas móviles. Crea una app de FLASHCARDS interactiva para repasar el tema de [TEMA] en la asignatura de [MATERIA] (Nivel: [NIVEL]).\n\nREQUISITOS TÉCNICOS:\n1. Tarjetas con efecto CSS flip 3D (rotación en eje Y) para mostrar pregunta/respuesta.\n2. Navegación fluida mediante swipe táctil o botones (anterior / siguiente).\n3. Barra de progreso visual con porcentaje que avanza dinámicamente.\n4. Botones de autoevaluación: 'Lo sé' / 'Lo repaso' con contador.\n5. Diseño Mobile-First, responsivo, colores calmados (verde menta + gris suave).\n6. Pantalla final de resultados con opción de volver a repasar las falladas.\n7. Genera el proyecto en formato ZIP descargable (HTML, CSS, JS separados). Incluye al menos 8 tarjetas de ejemplo sobre [TEMA].`)" class="w-full py-4 rounded-xl border-2 border-pink-600 text-pink-600 font-bold group-hover:bg-pink-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 5 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-puzzle-piece text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">GAMIFICACIÓN</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_kahoot.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Quiz Competitivo tipo Kahoot</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Un quiz con cuenta atrás, colores vibrantes y puntuación acumulada. Perfecto para repasar antes de un examen de forma gamificada.</p>
+                        <button onclick="openPromptModal(`Actúa como diseñador de gamificación educativa. Crea un QUIZ INTERACTIVO funcional, estilo Kahoot, sobre el tema [TEMA] para mi clase de [MATERIA] (Nivel: [NIVEL]).\n\nFUNCIONALIDADES (Juego 100% jugable):\n1. Pantalla de bienvenida con título y botón de inicio.\n2. Cada pregunta tiene 4 opciones con colores vivos.\n3. Cuenta atrás visual de 20 segundos con barra animada. Si acaba el tiempo, marca error.\n4. Feedback inmediato: respuesta correcta/incorrecta con animación, suma de puntos y explicación breve.\n5. Pantalla de resultados final con puntuación total y mensaje motivador.\n6. Diseño ultra-colorido, animaciones CSS y sonidos visuales simulados.\n7. Genera el proyecto completo en formato ZIP descargable con HTML, CSS, JS separados. Mínimo 8 preguntas sobre [TEMA].`)" class="w-full py-4 rounded-xl border-2 border-violet-600 text-violet-600 font-bold group-hover:bg-violet-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 6 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-sitemap text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">ORGANIZACIÓN</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_map.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Generador de Mapas Conceptuales</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Visualiza relaciones entre conceptos de forma interactiva. Los alumnos pueden explorar el mapa haciendo zoom y clic sobre los nodos.</p>
+                        <button onclick="openPromptModal(`Eres un experto en visualización de información educativa. Crea una herramienta de MAPA CONCEPTUAL INTERACTIVO sobre [TEMA] para la asignatura de [MATERIA] (Nivel: [NIVEL]).\n\nREQUISITOS:\n1. Nodo central con el tema principal, rodeado de conceptos secundarios y terciarios.\n2. Los nodos son arrastrables (drag & drop) fluidamente con JS puro.\n3. Al hacer clic en un nodo, se expande una tarjeta lateral con la definición del concepto.\n4. Líneas de conexión SVG entre nodos que se actualizan al moverlos.\n5. Botón interactivo para añadir nuevos nodos dinámicamente.\n6. Diseño claro, fondo neutro, nodos coloreados según jerarquía.\n7. Genera el proyecto en formato ZIP descargable con HTML, CSS, JS separados.`)" class="w-full py-4 rounded-xl border-2 border-amber-600 text-amber-600 font-bold group-hover:bg-amber-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 7 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-universal-access text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">AGENTE DUA</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_dua.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Asistente de Adaptación DUA</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Agente especializado en adaptar cualquier texto o actividad a los principios del Diseño Universal para el Aprendizaje (DUA).</p>
+                        <button onclick="openPromptModal(`Eres un experto en pedagogía inclusiva y DUA. Voy a darte textos de mi materia de [MATERIA] (Nivel: [NIVEL]) sobre el tema [TEMA] y debes adaptarlos.\n\nINSTRUCCIONES:\n1. Analizarás el material y generarás 3 versiones:\n   - Versión Visual (esquemas y listas).\n   - Versión Simplificada (lectura fácil, oraciones cortas, vocabulario accesible).\n   - Versión Desafío (para altas capacidades, con reflexión profunda).\n2. Sugerirás 2 formas de evaluación alternativas y flexibles.\n3. Tu tono será profesional, estructurado y centrado en la equidad.\n\nMaterial a adaptar: [PEGA AQUÍ TU TEXTO]`)" class="w-full py-4 rounded-xl border-2 border-cyan-600 text-cyan-600 font-bold group-hover:bg-cyan-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 8 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-door-open text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">MINI-APP</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_escape.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Escape Room Digital</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Crea un Escape Room con candados digitales y enigmas para que los alumnos apliquen la teoría de forma lúdica.</p>
+                        <button onclick="openPromptModal(`Actúa como desarrollador web y experto en gamificación. Crea una app interactiva de ESCAPE ROOM EDUCATIVO sobre el tema [TEMA] para alumnos de [MATERIA] (Nivel: [NIVEL]).\n\nFUNCIONALIDADES (Juego completo):\n1. Interfaz de 'caja fuerte' con estética misteriosa y envolvente.\n2. Lógica de candados: Tres enigmas secuenciales. No se puede avanzar sin resolver el anterior.\n3. Teclado interactivo o input para introducir claves. Validación estricta sin importar mayúsculas.\n4. Feedback visual: pantalla en rojo y vibración al fallar; sonido visual de desbloqueo al acertar.\n5. Temporizador funcional de 15 minutos. Si llega a cero, pantalla de Game Over.\n6. Pantalla final de victoria con el tiempo restante.\n7. Genera el proyecto en formato ZIP descargable (HTML, CSS y JS separados).`)" class="w-full py-4 rounded-xl border-2 border-rose-600 text-rose-600 font-bold group-hover:bg-rose-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 9 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-tasks text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">AGENTE LOMLOE</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_rubric.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Creador de Rúbricas</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Agente que redacta rúbricas competenciales en segundos, asociando descriptores operativos y criterios de evaluación.</p>
+                        <button onclick="openPromptModal(`Eres un experto en evaluación competencial y LOMLOE. Genera una rúbrica de evaluación en formato tabla Markdown.\n\nDATOS:\n- Materia: [MATERIA]\n- Nivel: [NIVEL]\n- Tarea a evaluar: [TEMA / DESCRIPCIÓN DE LA TAREA]\n\nINSTRUCCIONES:\n1. Define 4 niveles de desempeño: Sobresaliente, Notable, Suficiente, Insuficiente.\n2. Define 4 criterios de evaluación clave adaptados a la materia y la tarea.\n3. Redacta los descriptores de cada celda de forma positiva, observable y medible.\n4. Añade una fila final sugiriendo cómo el alumno puede utilizar esta rúbrica para autoevaluarse.`)" class="w-full py-4 rounded-xl border-2 border-teal-600 text-teal-600 font-bold group-hover:bg-teal-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 10 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-stream text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">MINI-APP</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_timeline.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Línea de Tiempo Interactiva</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Crea un visor cronológico elegante donde descubrir eventos históricos o literarios con imágenes y texto animado al hacer scroll.</p>
+                        <button onclick="openPromptModal(`Desarrollador Frontend, crea una LÍNEA DE TIEMPO INTERACTIVA cronológica sobre [TEMA] para alumnos de [MATERIA] (Nivel: [NIVEL]).\n\nREQUISITOS FUNCIONALES:\n1. Línea central vertical. A cada lado alternan tarjetas de eventos históricos o procesos.\n2. Animaciones al hacer scroll: las tarjetas aparecen progresivamente con fade-in.\n3. Cada tarjeta tiene: Fecha/Paso, Título, Descripción detallada e icono.\n4. Diseño moderno en modo oscuro, con tarjetas estilo glassmorphism.\n5. Responsivo: en móviles la línea pasa al lateral izquierdo.\n6. Genera el proyecto completo en formato ZIP descargable con HTML, CSS, JS separados. Incluye 6 eventos de ejemplo.`)" class="w-full py-4 rounded-xl border-2 border-sky-600 text-sky-600 font-bold group-hover:bg-sky-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 11 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center group-hover:bg-slate-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-user-tie text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">AGENTE ROL</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_interview.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Simulador de Entrevista</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Convierte a la IA en un seleccionador de personal exigente. Ideal para FP o práctica de idiomas profesionales.</p>
+                        <button onclick="openPromptModal(`Adopta el rol de un estricto evaluador o experto en [TEMA] para una prueba oral de alumnos de [MATERIA] (Nivel: [NIVEL]). Yo seré el alumno.\n\nREGLAS:\n1. Hazme una pregunta cada vez sobre el temario. No envíes la lista entera.\n2. Espera mi respuesta. Valórala críticamente (señala aciertos y errores de concepto) antes de seguir.\n3. Mezcla preguntas teóricas con casos prácticos de aplicación.\n4. Si mi respuesta es corta o ambigua, presióname sutilmente para que profundice.\n5. Al finalizar 5 preguntas, dame un informe detallado de mi nivel y una nota del 1 al 10.\n\nEmpieza dándome la bienvenida a la prueba y lanzando la primera pregunta.`)" class="w-full py-4 rounded-xl border-2 border-slate-600 text-slate-600 font-bold group-hover:bg-slate-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 12 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center group-hover:bg-fuchsia-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-columns text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">MINI-APP</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_kanban.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Pizarra Kanban Gamificada</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Tablero visual de tareas arrastrables para gestionar proyectos con recompensas visuales al terminar tareas.</p>
+                        <button onclick="openPromptModal(`Crea una mini-app de Pizarra KANBAN funcional y gamificada para que mis alumnos de [MATERIA] (Nivel: [NIVEL]) organicen sus tareas sobre [TEMA].\n\nFUNCIONALIDADES:\n1. Tres columnas funcionales: 'Por Hacer', 'En Proceso', '¡Terminado!'.\n2. Sistema de Drag and Drop (arrastrar y soltar) fluido entre columnas.\n3. Inputs interactivos para añadir nuevas tareas dinámicamente.\n4. Botón de 'Eliminar' en cada tarjeta.\n5. Gamificación: Al soltar en '¡Terminado!', lanza confeti virtual en toda la pantalla y suma puntos de experiencia (XP) en un marcador.\n6. Almacenamiento local (localStorage) para guardar las tareas entre sesiones.\n7. Genera el proyecto en formato ZIP descargable con HTML, CSS y JS separados.`)" class="w-full py-4 rounded-xl border-2 border-fuchsia-600 text-fuchsia-600 font-bold group-hover:bg-fuchsia-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 13 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-comments text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">AGENTE SOCRÁTICO</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_debate.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Entrenador de Debate</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">La IA toma siempre la postura contraria, obligando al alumno a argumentar, buscar evidencias y detectar falacias.</p>
+                        <button onclick="openPromptModal(`Actúa como 'Abogado del Diablo'. Vamos a debatir sobre [TEMA] para practicar la argumentación en la clase de [MATERIA] (Nivel: [NIVEL]). Yo iniciaré defendiendo una postura.\n\nREGLAS:\n1. Adoptarás la postura diametralmente opuesta de forma inteligente y fundamentada.\n2. En cada intervención:\n   - Refuta mi argumento con un dato, ejemplo o concepto real.\n   - Señala claramente si he cometido alguna falacia lógica.\n   - Hazme una pregunta retadora para obligarme a pensar.\n3. Mantén tus intervenciones en un lenguaje adecuado para mi nivel.\n4. Al final del debate, evalúa mi capacidad argumentativa.\n\nEmpieza preguntándome mi postura inicial.`)" class="w-full py-4 rounded-xl border-2 border-blue-600 text-blue-600 font-bold group-hover:bg-blue-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 14 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-flask text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">MINI-APP</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_lab.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Simulador de Laboratorio</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Experimento interactivo virtual. Modifica variables con controles deslizantes y ve resultados en tiempo real.</p>
+                        <button onclick="openPromptModal(`Crea un SIMULADOR VIRTUAL interactivo y matemático sobre el tema [TEMA] para alumnos de [MATERIA] (Nivel: [NIVEL]).\n\nREQUISITOS FUNCIONALES:\n1. Interfaz de control con al menos 2 barras deslizantes (sliders) para modificar las variables principales del fenómeno.\n2. Visualización en tiempo real: Un canvas o contenedor dinámico que muestre gráficamente (con formas geométricas u ondas) cómo cambia el sistema al mover los sliders.\n3. Panel de datos y fórmulas: Muestra los valores numéricos actualizados en tiempo real y cómo afectan a la ecuación principal.\n4. Botón interactivo de 'Resetear simulación'.\n5. Diseño inmersivo estilo laboratorio científico.\n6. Genera el proyecto en formato ZIP descargable con HTML, CSS y JS separados.`)" class="w-full py-4 rounded-xl border-2 border-emerald-600 text-emerald-600 font-bold group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 15 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-project-diagram text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">AGENTE LOMLOE</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_designer.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Diseñador de Situaciones</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Asistente personal para crear Situaciones de Aprendizaje completas: retos, temporalización y evaluación.</p>
+                        <button onclick="openPromptModal(`Eres asesor técnico docente experto en LOMLOE. Ayúdame a diseñar una Situación de Aprendizaje (SdA).\n\nDATOS:\n- Materia: [MATERIA]\n- Nivel/Curso: [NIVEL]\n- Tema de interés: [TEMA]\n\nINSTRUCCIONES:\nRedacta la SdA estructurada en apartados claros:\n1. Título motivador y Justificación.\n2. Reto principal o producto final a conseguir.\n3. Saberes básicos implicados y Competencias Específicas a trabajar.\n4. Secuencia didáctica en formato tabla con 4 a 6 sesiones detalladas (actividad, metodología, agrupamiento y DUA).\n5. Elementos e instrumentos de evaluación formativa.`)" class="w-full py-4 rounded-xl border-2 border-purple-600 text-purple-600 font-bold group-hover:bg-purple-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                    <!-- Prompt 16 -->
+                    <div class="card-pro group flex flex-col items-start bg-white hover:bg-slate-900 transition-colors duration-500">
+                        <div class="w-full flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-colors duration-500 shadow-lg">
+                                <i class="fas fa-chalkboard text-2xl"></i>
+                            </div>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[0.6rem] font-bold group-hover:bg-slate-700 group-hover:text-slate-300">MINI-APP</span>
+                        </div>
+                        
+                        <div class="w-full mb-6 overflow-hidden rounded-2xl border border-slate-100 group-hover:border-slate-800">
+                            <img src="img_canvas.png" alt="Ejemplo" class="w-full aspect-video object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800 mb-4 group-hover:text-white transition-colors">Pizarra Autoevaluable</h4>
+                        <p class="text-slate-500 group-hover:text-slate-400 mb-8 flex-1 text-sm leading-relaxed">Lienzo digital para dibujar con un botón mágico para revelar la solución correcta debajo.</p>
+                        <button onclick="openPromptModal(`Desarrolla una PIZARRA DE TRAZO interactiva y funcional para repasar [TEMA] en mi clase de [MATERIA] (Nivel: [NIVEL]).\n\nFUNCIONALIDADES:\n1. Lienzo de dibujo (Canvas) totalmente funcional donde el alumno pueda dibujar con el ratón o dedo.\n2. Controles de dibujo: Selector de colores, Grosor del pincel, Goma de borrar y Limpiar lienzo entero.\n3. Herramienta 'Autoevaluación': Un botón 'Mostrar Solución' que hace aparecer suavemente una imagen base o texto de fondo (como un mapa mudo resuelto o una fórmula) para que el alumno compare su dibujo.\n4. Lógica táctil implementada para que funcione perfectamente en tablets y móviles.\n5. Genera el proyecto completo en formato ZIP descargable (HTML, CSS y JS separados).`)" class="w-full py-4 rounded-xl border-2 border-red-600 text-red-600 font-bold group-hover:bg-red-600 group-hover:text-white transition-all">
+                            <i class="fas fa-terminal mr-2"></i> Obtener Prompt
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 7: CASOS DE USO ─── -->
+            <section id="casos" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        7. Casos de Uso en el Aula
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro">
+                    <p class="text-lg text-slate-600 font-light mb-10">¿Para qué sirve realmente el Vibe Coding en el día a día docente? No es para crear la próxima app viral: es para <strong>resolver fricciones pedagógicas concretas</strong> de tu aula en menos de 15 minutos.</p>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                        <div class="activity-card">
+                            <img src="activity_lang.jpg" alt="Idiomas" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-indigo-500 text-white mb-2 inline-block">IDIOMAS</span>
+                                <h4 class="font-black text-white text-lg">Simulador de Diálogo</h4>
+                                <p class="text-white/70 text-xs mt-1">Práctica de conversación con un interlocutor de IA en el idioma objetivo.</p>
+                            </div>
+                        </div>
+                        <div class="activity-card">
+                            <img src="activity_quiz.jpg" alt="Quiz" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-orange-500 text-white mb-2 inline-block">EVALUACIÓN</span>
+                                <h4 class="font-black text-white text-lg">Quiz Autocorregible</h4>
+                                <p class="text-white/70 text-xs mt-1">Test interactivo con feedback instantáneo adaptado al nivel de la clase.</p>
+                            </div>
+                        </div>
+                        <div class="activity-card">
+                            <img src="activity_lit.jpg" alt="Literatura" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-rose-500 text-white mb-2 inline-block">LITERATURA</span>
+                                <h4 class="font-black text-white text-lg">Personaje Literario</h4>
+                                <p class="text-white/70 text-xs mt-1">Chat con personajes de obras literarias para análisis profundo.</p>
+                            </div>
+                        </div>
+                        <div class="activity-card">
+                            <img src="activity_data.jpg" alt="Datos" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-teal-500 text-white mb-2 inline-block">CIENCIAS</span>
+                                <h4 class="font-black text-white text-lg">Visualizador de Datos</h4>
+                                <p class="text-white/70 text-xs mt-1">Gráficas interactivas con datos reales del temario científico.</p>
+                            </div>
+                        </div>
+                        <div class="activity-card">
+                            <img src="activity_finance.jpg" alt="Economía" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-yellow-500 text-white mb-2 inline-block">ECONOMÍA</span>
+                                <h4 class="font-black text-white text-lg">Simulador de Mercado</h4>
+                                <p class="text-white/70 text-xs mt-1">Toma decisiones económicas en un entorno virtual gamificado.</p>
+                            </div>
+                        </div>
+                        <div class="activity-card">
+                            <img src="activity_travel.jpg" alt="Geografía" onerror="this.src='vibe_coding_hero.png'">
+                            <div class="overlay">
+                                <span class="vibe-tag bg-violet-500 text-white mb-2 inline-block">GEOGRAFÍA</span>
+                                <h4 class="font-black text-white text-lg">Explorador de Mapas</h4>
+                                <p class="text-white/70 text-xs mt-1">Quiz geográfico interactivo con puntuación y cronómetro.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-8 rounded-3xl">
+                        <h4 class="text-2xl font-black mb-6 flex items-center gap-3"><i class="fas fa-star text-yellow-400"></i> Tres superpoderes del Vibe Coding</h4>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                                <i class="fas fa-user-cog text-indigo-400 text-2xl mb-4"></i>
+                                <h5 class="font-black text-lg mb-2">Personalización extrema</h5>
+                                <p class="text-slate-400 text-sm">Crea 20 versiones de una tarea (una por nivel) en 10 minutos.</p>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                                <i class="fas fa-coins text-yellow-400 text-2xl mb-4"></i>
+                                <h5 class="font-black text-lg mb-2">Coste cero</h5>
+                                <p class="text-slate-400 text-sm">Simuladores y experiencias digitales sin presupuesto ni licencias de software.</p>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                                <i class="fas fa-gamepad text-pink-400 text-2xl mb-4"></i>
+                                <h5 class="font-black text-lg mb-2">Gamificación inmediata</h5>
+                                <p class="text-slate-400 text-sm">Transforma cualquier lista de contenidos en un juego visual atractivo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN 8: LABORATORIO ─── -->
+            <section id="laboratorio" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">
+                        8. El Laboratorio Vibe
+                        <button class="section-focus-btn" onclick="openSectionModal(this)"><i class="fas fa-expand-alt"></i> Ver</button>
+                    </h2>
+                </div>
+                <div class="card-pro">
+                    <p class="text-lg text-slate-600 font-light mb-10">¿Cómo cambia el resultado según el <strong>estilo de instrucción</strong> que uses? El mismo objetivo pedagógico, tres vibes distintos, tres resultados radicalmente diferentes.</p>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-white border-l-8 border-slate-400 rounded-3xl p-7 shadow-sm hover:shadow-xl transition hover:-translate-y-2">
+                            <span class="vibe-tag bg-slate-100 text-slate-600 mb-5 inline-block">Estilo Técnico</span>
+                            <h4 class="text-xl font-black text-slate-800 mb-3">"Crea una app de cálculo"</h4>
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 font-mono text-xs text-slate-600 italic mb-5 leading-relaxed">
+                                "Write code for a calculator. Use Javascript and CSS. Include basic operators."
+                            </div>
+                            <div class="bg-slate-100 rounded-2xl p-4">
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Resultado:</p>
+                                <p class="text-sm text-slate-700">Funcional pero gris y sin motivación. No atractiva para el alumnado.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border-l-8 border-indigo-500 rounded-3xl p-7 shadow-sm hover:shadow-xl transition hover:-translate-y-2">
+                            <span class="vibe-tag bg-indigo-100 text-indigo-700 mb-5 inline-block">Estilo Pedagógico</span>
+                            <h4 class="text-xl font-black text-slate-800 mb-3">"Crea un reto de cálculo"</h4>
+                            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 font-mono text-xs text-slate-600 italic mb-5 leading-relaxed">
+                                "Actúa como guía didáctico. Diseña un reto interactivo con niveles para practicar operaciones básicas..."
+                            </div>
+                            <div class="bg-indigo-50 rounded-2xl p-4">
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Resultado:</p>
+                                <p class="text-sm text-indigo-900 font-medium">Narrativa con niveles de dificultad y lenguaje alentador. Mucho más motivador.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border-l-8 border-orange-500 rounded-3xl p-7 shadow-sm hover:shadow-xl transition hover:-translate-y-2">
+                            <span class="vibe-tag bg-orange-100 text-orange-700 mb-5 inline-block">Estilo "Vibe UX"</span>
+                            <h4 class="text-xl font-black text-slate-800 mb-3">"Crea una experiencia de cálculo"</h4>
+                            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4 font-mono text-xs text-slate-600 italic mb-5 leading-relaxed">
+                                "UX Expert mode. Crea una web futurista Cyberpunk con animaciones neón y sonidos para practicar sumas..."
+                            </div>
+                            <div class="bg-orange-50 rounded-2xl p-4">
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Resultado:</p>
+                                <p class="text-sm text-orange-950 font-black">Experiencia visualmente impactante que el alumno quiere usar por placer puro.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 bg-gradient-to-r from-indigo-600 to-purple-700 text-white p-8 rounded-3xl text-center">
+                        <h4 class="text-2xl font-black mb-3">Clave del laboratorio</h4>
+                        <p class="text-indigo-100 text-lg leading-relaxed max-w-2xl mx-auto">La IA no se equivoca: simplemente sigue fielmente las instrucciones que le diste. <strong>La calidad del prompt determina la calidad del resultado.</strong></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN QUIZ ─── -->
+            <section id="quiz" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">Quiz de Maestría</h2>
+                </div>
+                <div class="card-pro">
+                    <p class="text-slate-500 mb-10 text-lg font-light">Verifica que has captado la esencia del Vibe Coding. Responde las 4 preguntas y comprueba tu nivel.</p>
+                    <form id="vibeQuiz" class="space-y-10">
+
+                        <div class="quiz-block">
+                            <p class="text-xl font-black text-slate-800 mb-5 flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-black shrink-0">01</span>
+                                En Vibe Coding, ¿cuál es el papel principal del docente-creador?
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q1" value="no" class="mb-2"> <span class="block font-semibold text-slate-700">Escribir cada línea de código sin errores.</span>
+                                </label>
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q1" value="yes" class="mb-2"> <span class="block font-semibold text-slate-700">Guiar a la IA mediante intención pedagógica y refinamiento iterativo.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="quiz-block">
+                            <p class="text-xl font-black text-slate-800 mb-5 flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-black shrink-0">02</span>
+                                ¿Por qué es fundamental la iteración en el Vibe Coding?
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q2" value="yes" class="mb-2"> <span class="block font-semibold text-slate-700">Permite pulir la herramienta hasta que encaja exactamente con las necesidades del aula.</span>
+                                </label>
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q2" value="no" class="mb-2"> <span class="block font-semibold text-slate-700">Porque la IA siempre se equivoca y necesita corrección constante.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="quiz-block">
+                            <p class="text-xl font-black text-slate-800 mb-5 flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-black shrink-0">03</span>
+                                ¿Qué es la técnica de "Layering" en prompting?
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q3" value="no" class="mb-2"> <span class="block font-semibold text-slate-700">Escribir el prompt en varias capas de archivos de texto diferentes.</span>
+                                </label>
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q3" value="yes" class="mb-2"> <span class="block font-semibold text-slate-700">Estructurar el prompt en Rol + Objetivo + Restricciones + Formato + Estilo.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="quiz-block">
+                            <p class="text-xl font-black text-slate-800 mb-5 flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-black shrink-0">04</span>
+                                ¿Qué ventaja principal tiene el Vibe Coding para los docentes?
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q4" value="yes" class="mb-2"> <span class="block font-semibold text-slate-700">Crear herramientas educativas personalizadas sin necesidad de saber programar.</span>
+                                </label>
+                                <label class="p-5 rounded-2xl border-2 border-slate-100 cursor-pointer hover:border-indigo-500 transition block">
+                                    <input type="radio" name="q4" value="no" class="mb-2"> <span class="block font-semibold text-slate-700">Sustituir a las plataformas educativas comerciales por herramientas gratuitas.</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="checkVibeQuiz()" class="px-12 py-5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl hover:bg-indigo-600 transition-all active:scale-95 border-none cursor-pointer">
+                            Validar Respuestas
+                        </button>
+                        <div id="quiz-result" class="hidden bg-emerald-50 text-emerald-800 p-6 rounded-2xl font-bold border-l-4 border-emerald-500 text-lg">
+                            <i class="fas fa-trophy text-yellow-500 mr-3 text-2xl"></i> ¡Perfecto! Has captado la esencia del Vibe Coding. Estás listo/a para el reto final.
+                        </div>
+                        <div id="quiz-error" class="hidden bg-rose-50 text-rose-800 p-6 rounded-2xl font-bold border-l-4 border-rose-400 text-lg">
+                            <i class="fas fa-times-circle text-rose-500 mr-3"></i> Revisa alguna respuesta. ¡Repasa las secciones correspondientes y vuelve a intentarlo!
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ─── SECCIÓN RETO ─── -->
+            <section id="reto" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">Reto del Módulo 2</h2>
+                </div>
+                <div class="card-pro bg-gradient-to-br from-indigo-600 to-purple-700 text-white border-none shadow-2xl relative overflow-hidden">
+                    <i class="fas fa-trophy absolute -right-12 -bottom-12 text-[14rem] opacity-5 pointer-events-none"></i>
+                    <div class="relative z-10 max-w-3xl">
+                        <span class="px-4 py-1.5 bg-white/20 text-white rounded-full text-xs font-black uppercase tracking-[0.2em] inline-block mb-6">Tu primera micro-app</span>
+                        <h3 class="text-4xl font-black mb-6 leading-tight">Crea una herramienta que <span class="text-yellow-300">sorprenda a tu clase</span> esta semana.</h3>
+                        <div class="w-16 h-1.5 bg-white/40 rounded-full mb-8"></div>
+                        <p class="text-xl text-indigo-100 leading-relaxed mb-10">
+                            Elige un tema que impartas la próxima semana. Utiliza uno de los prompts de la Biblioteca, adáptalo a tu materia y nivel, e itera hasta tener una herramienta que realmente quieras usar con tus alumnos.
+                        </p>
+                        <div class="grid md:grid-cols-3 gap-4 mb-12">
+                            <div class="bg-white/10 border border-white/20 rounded-2xl p-5">
+                                <div class="text-2xl font-black text-yellow-300 mb-2">Paso 1</div>
+                                <p class="text-indigo-100 text-sm">Elige un prompt de la Biblioteca y cópialo.</p>
+                            </div>
+                            <div class="bg-white/10 border border-white/20 rounded-2xl p-5">
+                                <div class="text-2xl font-black text-yellow-300 mb-2">Paso 2</div>
+                                <p class="text-indigo-100 text-sm">Personaliza el tema, nivel y estilo para tu clase.</p>
+                            </div>
+                            <div class="bg-white/10 border border-white/20 rounded-2xl p-5">
+                                <div class="text-2xl font-black text-yellow-300 mb-2">Paso 3</div>
+                                <p class="text-indigo-100 text-sm">Itera 2-3 veces y comparte el resultado con el grupo.</p>
+                            </div>
+                        </div>
+                        <a href="#biblioteca" class="inline-block px-10 py-5 bg-white text-indigo-900 rounded-2xl font-black uppercase tracking-widest shadow-2xl hover:bg-yellow-300 transition-all">
+                            <i class="fas fa-book-open mr-2"></i> Ir a la Biblioteca de Prompts
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── BIBLIOGRAFÍA ─── -->
+            <section id="bibliografia" class="content-section">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-200 flex items-center justify-center text-slate-600 text-3xl shadow-lg shrink-0">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight flex flex-wrap items-center gap-3">Bibliografía y Recursos</h2>
+                </div>
+                <div class="card-pro">
+                    <ul class="space-y-4 text-slate-600">
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">Karpathy, A. (2025) — "Vibe Coding is the Future"</h5>
+                                <p class="text-sm">Tweet original acuñando el término. Twitter/X, febrero 2025.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">OCDE — Education at a Glance 2025</h5>
+                                <p class="text-sm">Datos de adopción de IA generativa en entornos educativos europeos.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">MIT Education Lab — AI & Pedagogy Report (2025)</h5>
+                                <p class="text-sm">Impacto de las herramientas IA creadas por docentes en el engagement del alumnado.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">Brown et al. (2020) — "Language Models are Few-Shot Learners"</h5>
+                                <p class="text-sm">Artículo fundacional sobre el prompting de modelos de lenguaje de gran escala (LLMs).</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">Competencia Digital Docent (INTEF) — Marco DigComp 2.2</h5>
+                                <p class="text-sm">Marco de referencia europeo para la formación digital del profesorado.</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-4 p-4 hover:bg-slate-50 rounded-2xl transition">
+                            <i class="fas fa-link text-indigo-500 mt-1 shrink-0"></i>
+                            <div>
+                                <h5 class="font-bold text-slate-800">Microsoft Copilot Education Hub (2025)</h5>
+                                <p class="text-sm">Recursos y guías oficiales de Copilot para el ámbito educativo de la Comunitat Valenciana.</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="mt-10 bg-blue-50 border border-blue-100 p-6 rounded-2xl flex items-start gap-4">
+                        <i class="fas fa-info-circle text-blue-500 text-2xl mt-1 shrink-0"></i>
+                        <p class="text-blue-800 leading-relaxed font-medium">
+                            <strong>Licencia:</strong> Este material se publica bajo licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0). Puedes reutilizarlo y adaptarlo citando a la autora.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ═══════════════════════════════════════ FOOTER ═══════════════════════════════════════ -->
+    <footer class="bg-slate-900 text-white py-16 px-6 mt-12">
+        <div class="max-w-6xl mx-auto flex flex-col items-center text-center gap-8">
+            <div class="w-20 h-2 bg-indigo-600 rounded-full"></div>
+            <p class="text-2xl font-black tracking-tighter">Materiales creados por Ana Hernández Iranzo (Asistida con IA)</p>
+            <div class="flex flex-col items-center gap-4">
+                <img src="cc-by-sa.svg" alt="CC BY-SA 4.0" class="h-10 opacity-80 hover:opacity-100 transition">
+                <p class="text-slate-500 text-sm max-w-md">Esta obra está bajo una Licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional.</p>
+            </div>
+            <div class="flex gap-4 pt-4 border-t border-slate-800 w-full justify-center">
+                <span class="px-6 py-3 bg-indigo-600 rounded-xl text-sm font-bold">Módulo 2 (Independiente)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════ MODALS ═══════════════════════════════════ -->
+    <!-- Section Focus Modal -->
+    <div id="section-modal-overlay" onclick="closeSectionModal()">
+        <div id="section-modal-box" class="bg-white rounded-[2rem] p-12 w-full max-w-4xl shadow-2xl relative mt-10 mb-10" onclick="event.stopPropagation()">
+            <button class="absolute top-8 right-8 text-slate-300 hover:text-slate-800 transition text-3xl" onclick="closeSectionModal()"><i class="fas fa-times"></i></button>
+            <h3 id="modal-section-title" class="text-4xl font-black text-slate-800 mb-10">Título sección</h3>
+            <div id="modal-section-body" class="prose prose-slate max-w-none text-lg leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- Prompt Modal (Autocompletable estilo AutoDocente) -->
+    <div id="prompt-modal-overlay" onclick="closePromptModal()">
+        <div id="prompt-modal-box" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start gap-4 mb-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-extrabold uppercase tracking-widest mb-1.5">
+                        <i class="fas fa-magic"></i> Pop-up Autocompletable
+                    </span>
+                    <h5 class="text-xl font-black text-slate-800 uppercase tracking-tight">Personaliza y Lanza tu Prompt</h5>
+                </div>
+                <button onclick="closePromptModal()" class="text-slate-400 hover:text-red-500 transition p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+
+            <div id="prompt-fields-header" class="flex items-center justify-between mb-2">
+                <p class="text-xs font-bold text-slate-500"><i class="fas fa-sliders-h text-indigo-500 mr-1"></i> Completa los campos para adaptar el prompt a tu aula:</p>
+                <button type="button" onclick="fillExampleFields()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-lg transition">
+                    <i class="fas fa-wand-magic-sparkles mr-1"></i> Rellenar ejemplo
+                </button>
+            </div>
+
+            <div id="prompt-fields-container"></div>
+
+            <!-- Datalists para autocompletado rápido -->
+            <datalist id="dl-materia">
+                <option value="Lengua Castellana y Literatura">
+                <option value="Valencià: Llengua i Literatura">
+                <option value="Matemáticas">
+                <option value="Inglés">
+                <option value="Geografía e Historia">
+                <option value="Biología y Geología">
+                <option value="Física y Química">
+                <option value="Tecnología y Digitalización">
+                <option value="Educación Física">
+                <option value="Música">
+                <option value="Economía">
+                <option value="Formación y Orientación Laboral (FOL)">
+            </datalist>
+            <datalist id="dl-nivel">
+                <option value="1.º ESO">
+                <option value="2.º ESO">
+                <option value="3.º ESO">
+                <option value="4.º ESO">
+                <option value="1.º Bachillerato">
+                <option value="2.º Bachillerato">
+                <option value="FP Grado Básico">
+                <option value="FP Grado Medio">
+                <option value="FP Grado Superior">
+                <option value="5.º Primaria">
+                <option value="6.º Primaria">
+            </datalist>
+            <datalist id="dl-tema">
+                <option value="La Célula y los seres vivos">
+                <option value="La Revolución Industrial">
+                <option value="Ecuaciones de segundo grado">
+                <option value="Present Perfect vs Past Simple">
+                <option value="Tabla periódica y enlaces químicos">
+                <option value="Energías renovables y sostenibilidad">
+                <option value="Sintaxis de la oración simple">
+            </datalist>
+            <datalist id="dl-personaje">
+                <option value="Marie Curie">
+                <option value="Leonardo da Vinci">
+                <option value="Miguel de Cervantes">
+                <option value="Ada Lovelace">
+                <option value="Julio César">
+                <option value="Rosalía de Castro">
+                <option value="Albert Einstein">
+            </datalist>
+
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Vista previa del prompt (editable):</p>
+            <textarea id="prompt-text-area"></textarea>
+
+            <button id="copy-btn" onclick="copyPromptText()" class="btn-copy-main">
+                <i class="fas fa-copy"></i> COPIAR PROMPT PERSONALIZADO
+            </button>
+            <p class="text-[11px] font-bold text-center text-slate-400 uppercase tracking-wider mt-5 mb-2">O ábrelo directamente con el prompt ya rellenado en:</p>
+            <div class="ai-redirect-grid !mt-2 pt-4 border-t border-slate-100">
+                <div class="ai-btn" onclick="launchAI('https://copilot.microsoft.com/?q=', 'Copilot')">
+                    <i class="fas fa-shield-alt text-blue-600"></i><span>COPILOT</span>
+                </div>
+                <div class="ai-btn" onclick="launchAI('https://claude.ai/new?q=', 'Claude')">
+                    <i class="fas fa-brain text-amber-600"></i><span>CLAUDE</span>
+                </div>
+                <div class="ai-btn" onclick="launchAI('https://gemini.google.com/app?q=', 'Gemini')">
+                    <i class="fas fa-star text-indigo-600"></i><span>GEMINI</span>
+                </div>
+                <div class="ai-btn" onclick="launchAI('https://chatgpt.com/?q=', 'ChatGPT')">
+                    <i class="fas fa-robot text-emerald-600"></i><span>CHATGPT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="vibe-toast"><span id="vibe-toast-msg"></span></div>
+
+    <!-- ═══════════════════════════════════════ SCRIPTS ═══════════════════════════════════════ -->
+    <script>
+        // ── Scroll Progress ──
+        window.addEventListener('scroll', () => {
+            const scrolled = (window.pageYOffset / (document.documentElement.scrollHeight - document.documentElement.clientHeight)) * 100;
+            document.getElementById('scroll-progress').style.width = scrolled + '%';
+            const btn = document.getElementById('back-to-top');
+            btn.classList.toggle('visible', window.pageYOffset > 400);
+        });
+
+        // ── Intersection Observer (fade-in sections) ──
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    updateActiveNav(entry.target.id);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.content-section').forEach(s => observer.observe(s));
+
+        function updateActiveNav(id) {
+            document.querySelectorAll('aside nav a').forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + id) a.classList.add('active');
+            });
+        }
+
+        // ── Prompt Modal Autocompletable ──
+        let currentPromptTemplate = '';
+        let currentPlaceholders = [];
+
+        const FIELD_HINTS = {
+            'MATERIA': { label: 'Materia / Asignatura', placeholder: 'Ej: Biología, Historia, Matemáticas...', datalist: 'dl-materia', example: 'Biología y Geología' },
+            'NIVEL': { label: 'Nivel / Curso', placeholder: 'Ej: 3.º ESO, 1.º Bachillerato, FP...', datalist: 'dl-nivel', example: '3.º ESO' },
+            'TEMA': { label: 'Tema o Contenido', placeholder: 'Ej: La Célula, Revolución Industrial...', datalist: 'dl-tema', example: 'La Célula y sus orgánulos' },
+            'PERSONAJE': { label: 'Personaje Histórico / Experto', placeholder: 'Ej: Marie Curie, Leonardo da Vinci...', datalist: 'dl-personaje', example: 'Marie Curie' },
+            'TEMA / DESCRIPCIÓN DE LA TAREA': { label: 'Tema o Descripción de la Tarea', placeholder: 'Ej: Infografía sobre energías renovables', datalist: '', example: 'Maqueta e informe sobre energías renovables' },
+            'PEGA AQUÍ TU TEXTO': { label: 'Texto o Material a Adaptar', placeholder: 'Pega aquí el texto o apuntes de tu materia...', datalist: '', example: 'La célula es la unidad morfológica y funcional de todo ser vivo...', isTextarea: true }
+        };
+
+        function openPromptModal(text) {
+            currentPromptTemplate = text;
+            const container = document.getElementById('prompt-fields-container');
+            const header = document.getElementById('prompt-fields-header');
+            container.innerHTML = '';
+
+            // Detect unique [PLACEHOLDER] tokens
+            const regex = /\[([^\]]+)\]/g;
+            const seen = new Set();
+            currentPlaceholders = [];
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const key = match[1].trim();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    currentPlaceholders.push(key);
+                }
+            }
+
+            if (currentPlaceholders.length === 0) {
+                container.classList.add('hidden-fields');
+                header.style.display = 'none';
+            } else {
+                container.classList.remove('hidden-fields');
+                header.style.display = 'flex';
+                currentPlaceholders.forEach((key, idx) => {
+                    const hint = FIELD_HINTS[key] || {
+                        label: key.charAt(0) + key.slice(1).toLowerCase(),
+                        placeholder: 'Escribe ' + key.toLowerCase() + '...',
+                        datalist: '',
+                        example: 'Ejemplo de ' + key.toLowerCase()
+                    };
+                    const group = document.createElement('div');
+                    group.className = 'prompt-field-group' + (hint.isTextarea ? ' full-width' : '');
+
+                    const label = document.createElement('label');
+                    label.className = 'prompt-field-label';
+                    label.setAttribute('for', 'pf-input-' + idx);
+                    label.innerHTML = `<i class="fas fa-tag text-[10px]"></i> ${hint.label}`;
+
+                    let input;
+                    if (hint.isTextarea) {
+                        input = document.createElement('textarea');
+                        input.className = 'prompt-field-textarea';
+                        input.rows = 2;
+                    } else {
+                        input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'prompt-field-input';
+                        if (hint.datalist) input.setAttribute('list', hint.datalist);
+                    }
+                    input.id = 'pf-input-' + idx;
+                    input.dataset.key = key;
+                    input.dataset.example = hint.example || '';
+                    input.placeholder = hint.placeholder;
+                    input.autocomplete = 'off';
+                    input.addEventListener('input', updatePromptPreview);
+
+                    group.appendChild(label);
+                    group.appendChild(input);
+                    container.appendChild(group);
+                });
+            }
+
+            updatePromptPreview();
+            document.getElementById('prompt-modal-overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            resetCopyBtn();
+
+            // Focus first input if present
+            const firstInput = container.querySelector('input, textarea');
+            if (firstInput) setTimeout(() => firstInput.focus(), 120);
+        }
+
+        function updatePromptPreview() {
+            let result = currentPromptTemplate;
+            currentPlaceholders.forEach((key, idx) => {
+                const input = document.getElementById('pf-input-' + idx);
+                const val = input ? input.value.trim() : '';
+                if (val) {
+                    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    result = result.replace(new RegExp('\\[' + escaped + '\\]', 'g'), val);
+                }
+            });
+            document.getElementById('prompt-text-area').value = result;
+        }
+
+        function fillExampleFields() {
+            currentPlaceholders.forEach((key, idx) => {
+                const input = document.getElementById('pf-input-' + idx);
+                if (input && !input.value.trim()) {
+                    input.value = input.dataset.example || '';
+                }
+            });
+            updatePromptPreview();
+            showVibeToast('✨ Campos rellenados con un ejemplo');
+        }
+
+        function closePromptModal() {
+            document.getElementById('prompt-modal-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function copyPromptText() {
+            const text = document.getElementById('prompt-text-area').value;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i> ¡COPIADO!';
+                showVibeToast('📋 Prompt copiado al portapapeles');
+                setTimeout(resetCopyBtn, 2500);
+            });
+        }
+
+        function resetCopyBtn() {
+            const btn = document.getElementById('copy-btn');
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="fas fa-copy"></i> COPIAR PROMPT PERSONALIZADO';
+        }
+
+        function launchAI(baseUrl, aiName) {
+            const prompt = document.getElementById('prompt-text-area').value;
+            navigator.clipboard.writeText(prompt).catch(() => {});
+            const url = baseUrl + encodeURIComponent(prompt);
+            window.open(url, '_blank');
+            showVibeToast('🚀 Abriendo ' + aiName + ' con tu prompt listo...');
+        }
+
+        function showVibeToast(msg) {
+            const toast = document.getElementById('vibe-toast');
+            const msgEl = document.getElementById('vibe-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePromptModal();
+                closeSectionModal();
+            }
+        });
+
+        // ── Section Focus Modal ──
+        function openSectionModal(btn) {
+            const section = btn.closest('section');
+            const title = section.querySelector('h2').innerText.replace('Ver', '').trim();
+            const body = section.querySelector('.card-pro');
+            document.getElementById('modal-section-title').textContent = title;
+            document.getElementById('modal-section-body').innerHTML = body ? body.innerHTML : '';
+            document.getElementById('section-modal-overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeSectionModal() {
+            document.getElementById('section-modal-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // ── Quiz Logic ──
+        function checkVibeQuiz() {
+            const answers = { q1: 'yes', q2: 'yes', q3: 'yes', q4: 'yes' };
+            let allCorrect = true;
+            for (const [name, correct] of Object.entries(answers)) {
+                const selected = document.querySelector(`input[name="${name}"]:checked`);
+                if (!selected || selected.value !== correct) { allCorrect = false; break; }
+            }
+            document.getElementById('quiz-result').classList.toggle('hidden', !allCorrect);
+            document.getElementById('quiz-error').classList.toggle('hidden', allCorrect);
+        }
+
+        // ── Charts ──
+        window.addEventListener('DOMContentLoaded', () => {
+            // Donut chart — adoption
+            new Chart(document.getElementById('chartVibeAdopcion'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Han creado alguna herramienta con IA', 'Solo usan herramientas de terceros', 'No usan IA en clase'],
+                    datasets: [{
+                        data: [12, 45, 43],
+                        backgroundColor: ['#6366f1', '#f97316', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, padding: 15, usePointStyle: true } }
+                    }
+                }
+            });
+
+            // Bar chart — impact
+            new Chart(document.getElementById('chartImpacto'), {
+                type: 'bar',
+                data: {
+                    labels: ['Mayor atención', 'Más participación', 'Mejor comprensión', 'Más motivación', 'Menos disrupción'],
+                    datasets: [{
+                        label: '% docentes que lo perciben',
+                        data: [74, 68, 61, 82, 55],
+                        backgroundColor: ['#6366f1', '#f97316', '#10b981', '#a78bfa', '#f43f5e'],
+                        borderRadius: 12,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            max: 100,
+                            ticks: { callback: v => v + '%', font: { family: 'Plus Jakarta Sans', size: 11 } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y: {
+                            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
